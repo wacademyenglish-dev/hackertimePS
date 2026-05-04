@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WOLF LABS | The Time Hacker (A1)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Fonts: Orbitron (Digital/Tech), Nunito (Body) & JetBrains Mono (Code) -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Nunito:wght@400;600;700;800&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === THE TIME HACKER VARIABLES (SMARTWATCH/CYBER THEME) === */
+        :root {
+            --bg-deep: #020617;        /* Slate 950 - Deep Space */
+            --bg-panel: rgba(15, 23, 42, 0.6); /* Slate 900 Glass */
+            --accent-purple: #8b5cf6;  /* Violet 500 (Time/Clocks) */
+            --accent-mint: #10b981;    /* Emerald 500 (Actions/Verbs) */
+            --accent-pink: #d946ef;    /* Pink 500 (Alerts/3rd Person S) */
+            --text-main: #f8fafc;      /* Slate 50 */
+            --text-muted: #94a3b8;     /* Slate 400 */
+        }
+
+        body { 
+            font-family: 'Nunito', sans-serif; 
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            /* Cyber Grid Background */
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.08), transparent 25%);
+        }
+
+        h1, h2, h3, .font-tech { font-family: 'Orbitron', sans-serif; letter-spacing: 0.05em; }
+        .font-code { font-family: 'JetBrains Mono', monospace; }
+        .digital-clock { font-family: 'Orbitron', sans-serif; letter-spacing: 0.1em; font-variant-numeric: tabular-nums; }
+
+        /* HUD TOP */
+        #hud-top {
+            position: fixed; top: 0; left: 0; right: 0; padding: 20px 40px;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+            z-index: 1000;
+        }
+
+        .hud-bar-container { width: 120px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+        .hud-bar-fill { height: 100%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 10px; box-shadow: 0 0 10px currentColor; }
+
+        /* CONTENT ARENA */
+        #mission-arena { height: 100vh; padding-bottom: 120px; }
+
+        /* CYBER PANELS */
+        .cyber-card {
+            background-color: var(--bg-panel);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            position: relative;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(139, 92, 246, 0.15);
+        }
+
+        /* FOLLOW UP BOXES */
+        .follow-up-box {
+            background-color: rgba(0,0,0,0.4);
+            border-radius: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* BUTTONS */
+        .btn-purple {
+            background: linear-gradient(135deg, #a855f7, #8b5cf6); color: white; border-radius: 16px;
+            font-family: 'Orbitron', sans-serif; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.1em; transition: all 0.3s ease; border: none; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+        }
+        .btn-purple:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(139, 92, 246, 0.5); }
+        .btn-purple:active { transform: scale(0.96); }
+
+        .btn-mint {
+            background: linear-gradient(135deg, #34d399, #10b981); color: var(--bg-deep); border-radius: 16px;
+            font-family: 'Orbitron', sans-serif; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.1em; transition: all 0.3s ease; border: none; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+        .btn-mint:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(16, 185, 129, 0.5); }
+        .btn-mint:active { transform: scale(0.96); }
+
+        .btn-outline {
+            background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); color: var(--text-main); border-radius: 16px;
+            font-family: 'Orbitron', sans-serif; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.1em; transition: all 0.2s ease; cursor: pointer;
+        }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+
+        /* SLIDER */
+        input[type=range].cute-slider { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range].cute-slider:focus { outline: none; }
+        input[type=range].cute-slider::-webkit-slider-runnable-track { width: 100%; height: 8px; cursor: pointer; background: rgba(255,255,255,0.1); border-radius: 10px; }
+        input[type=range].cute-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 32px; width: 32px; border-radius: 50%; background: var(--accent-purple); cursor: pointer; margin-top: -12px; box-shadow: 0 0 20px rgba(139, 92, 246, 0.8); border: 3px solid var(--bg-deep); transition: transform 0.2s; }
+        input[type=range].cute-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+        /* SMART WIDGETS (Flip Cards for Vocab) */
+        .smart-widget { perspective: 1000px; cursor: pointer; }
+        .smart-widget-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .smart-widget.flipped .smart-widget-inner { transform: rotateY(180deg); }
+        .smart-widget-front, .smart-widget-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem;
+            background-color: var(--bg-panel); border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            border: 8px solid rgba(139, 92, 246, 0.2); backdrop-filter: blur(10px);
+            transition: border-color 0.3s;
+        }
+        .smart-widget:hover .smart-widget-front { border-color: var(--accent-purple); box-shadow: 0 0 30px rgba(139, 92, 246, 0.4) inset; }
+        .smart-widget-front .icon-box { font-size: 3.5rem; margin-bottom: 0.5rem; color: var(--text-main); text-shadow: 0 0 15px rgba(255,255,255,0.5);}
+        .smart-widget-back { background: rgba(139, 92, 246, 0.15); border-color: var(--accent-purple); transform: rotateY(180deg); border-radius: 32px; } /* Back is square for reading */
+
+        /* MCQ ROWS (Clocks) */
+        .mcq-row {
+            background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; transition: all 0.2s ease;
+            cursor: pointer; display: flex; align-items: center; padding: 1.2rem 1.5rem;
+        }
+        .mcq-row:hover:not(.locked-check) { border-color: var(--accent-purple); background: rgba(139, 92, 246, 0.05); transform: translateX(5px); box-shadow: 0 0 15px rgba(139, 92, 246, 0.1); }
+        .mcq-row.correct { background: rgba(16, 185, 129, 0.1); border-color: var(--accent-mint); color: var(--accent-mint); box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
+        .mcq-row.wrong { background: rgba(255,255,255,0.05); border-color: #555; color: #777; }
+
+        /* THE TUNER (System Override) */
+        .tuner-checkbox:checked + .tuner-label { background-color: rgba(217, 70, 239, 0.2); border-color: var(--accent-pink); box-shadow: 0 0 20px rgba(217, 70, 239, 0.4); }
+        .tuner-checkbox:checked + .tuner-label .tuner-knob { transform: translateX(100%); background-color: var(--accent-pink); box-shadow: 0 0 10px var(--accent-pink); }
+        .tuner-checkbox:not(:checked) + .tuner-label { background-color: rgba(139, 92, 246, 0.2); border-color: var(--accent-purple); box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); }
+        .tuner-checkbox:not(:checked) + .tuner-label .tuner-knob { background-color: var(--accent-purple); box-shadow: 0 0 10px var(--accent-purple); }
+
+        /* THE FIXER */
+        .bug-word { color: var(--accent-pink); border-bottom: 2px dashed var(--accent-pink); cursor: pointer; font-weight: bold; transition: all 0.2s; padding: 2px 6px; border-radius: 4px; background: rgba(217, 70, 239, 0.1); }
+        .bug-word:hover { background: rgba(217, 70, 239, 0.2); box-shadow: 0 0 10px rgba(217, 70, 239, 0.3); }
+        .bug-fixed { color: var(--accent-mint); pointer-events: none; font-weight: bold; border-bottom: 2px solid var(--accent-mint); background: transparent; text-shadow: 0 0 10px var(--accent-mint); }
+
+        /* WORD BUILDER */
+        .wb-pill { background-color: rgba(255,255,255,0.05); padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-block; border: 1px solid rgba(255,255,255,0.1); font-family: 'Nunito', sans-serif;}
+        .wb-pill:hover { background-color: rgba(139, 92, 246, 0.2); color: white; transform: translateY(-3px); border-color: var(--accent-purple); box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3); }
+        .wb-pill.used { opacity: 0; pointer-events: none; transform: scale(0.5); }
+        .wb-dropzone { min-height: 80px; border-bottom: 2px dashed rgba(255,255,255,0.2); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; padding: 15px; width: 100%; max-width: 800px; margin: 0 auto; background: rgba(0,0,0,0.2); border-radius: 12px 12px 0 0;}
+        .pill-in-zone { background-color: var(--accent-purple); color: white; padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: default; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);}
+
+        /* CALENDAR / TIMELINE */
+        .timeline-event { border-left: 2px solid var(--accent-purple); padding-left: 1.5rem; position: relative; margin-bottom: 2rem; }
+        .timeline-event::before { content: ''; position: absolute; left: -7px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-mint); box-shadow: 0 0 10px var(--accent-mint); }
+
+        /* SPEAKING STARTERS */
+        .starter-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; opacity: 0; }
+        .starter-content.open { max-height: 300px; opacity: 1; margin-top: 1.5rem; }
+
+        /* FOOTER CONSOLE */
+        #nav-console {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); width: calc(100% - 48px); max-width: 900px;
+            background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 100px;
+            padding: 12px 30px; z-index: 5000; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 40px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.1);
+        }
+
+        /* DRAWERS */
+        .drawer { background: var(--bg-deep); color: var(--text-main); border-left: 1px solid rgba(139, 92, 246, 0.2); transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); z-index: 5100; box-shadow: -20px 0 50px rgba(0,0,0,0.8);}
+        .drawer.active { transform: translateX(0); }
+
+        .fade-in { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* GLOW TEXT */
+        .text-glow-purple { text-shadow: 0 0 15px rgba(139, 92, 246, 0.6); }
+        .text-glow-mint { text-shadow: 0 0 15px rgba(16, 185, 129, 0.6); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+
+        /* EFFECTS */
+        #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(3px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-5px, 0, 0); } 40%, 60% { transform: translate3d(5px, 0, 0); } }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden text-base">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- HUD SUPERIOR -->
+    <div id="hud-top" class="hidden justify-between items-center w-full">
+        <div class="flex items-center gap-10">
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-code">Battery (HP)</span>
+                <div class="hud-bar-container"><div id="hp-bar" class="hud-bar-fill bg-[var(--accent-mint)]" style="width: 100%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest font-code">Sync (XP)</span>
+                <div class="hud-bar-container"><div id="xp-bar" class="hud-bar-fill bg-[var(--accent-purple)]" style="width: 0%;"></div></div>
+            </div>
+        </div>
+        <div class="text-right flex items-center gap-6">
+            <!-- Ações do Professor em PT-PT via tooltip/texto interno -->
+            <button onclick="toggleTeacherHUD()" class="px-5 py-2 bg-transparent border border-[var(--accent-purple)]/30 rounded-full text-[10px] uppercase tracking-widest text-[var(--accent-purple)] hover:bg-[var(--accent-purple)]/10 hover:border-[var(--accent-purple)] transition-all font-bold shadow-sm font-code"><i class="fas fa-microchip mr-2"></i>Director</button>
+            <div>
+                <p class="font-tech text-xl font-black text-white tracking-widest leading-none uppercase">WOLF LABS</p>
+                <p class="text-[9px] font-bold text-[var(--accent-mint)] tracking-[0.3em] uppercase mt-1 font-code">Level A1 Sync</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL PRINCIPAL (CAPA) -->
+    <main id="dashboard" class="flex flex-col items-center relative px-8 pt-16 pb-48 z-10 w-full h-screen overflow-y-auto">
+        <button onclick="toggleFullscreen()" class="absolute top-6 right-8 text-gray-500 hover:text-white text-2xl z-50" title="Ecrã Inteiro"><i class="fas fa-expand"></i></button>
+        <div class="max-w-5xl w-full flex flex-col items-center text-center space-y-8 animate-in fade-in my-auto pb-10">
+            
+            <div class="cyber-card p-6 border-t-2 border-[var(--accent-purple)] mb-6 mt-10 shadow-[0_0_50px_rgba(139,92,246,0.15)]">
+                <div class="w-32 h-32 bg-[var(--accent-purple)]/10 rounded-full flex items-center justify-center overflow-hidden border border-[var(--accent-purple)]/30 shadow-[0_0_30px_rgba(139,92,246,0.3)_inset] animate-pulse">
+                    <i class="fas fa-clock text-6xl text-[var(--accent-purple)]"></i>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <p class="text-[var(--accent-purple)] font-bold text-xs tracking-[0.5em] uppercase font-code bg-[var(--accent-purple)]/10 px-5 py-2 rounded-md inline-block border border-[var(--accent-purple)]/20 shadow-[0_0_15px_rgba(139,92,246,0.2)]">Time Protocol Active</p>
+                <h1 class="text-6xl md:text-8xl font-black text-white leading-none tracking-tighter font-tech uppercase">THE TIME <br> <span class="text-[var(--accent-mint)] text-glow-mint">HACKER</span></h1>
+                <p class="text-xl text-gray-400 font-medium mt-6 max-w-2xl mx-auto">Master your daily routine, tell the time, and defeat the 3rd person "S" monster.</p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-3 font-code mt-4">
+                <span class="px-4 py-1.5 bg-white/5 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-gray-300 rounded">Daily Routine</span>
+                <span class="px-4 py-1.5 bg-[var(--accent-purple)]/10 border border-[var(--accent-purple)]/30 text-[10px] font-bold uppercase tracking-widest text-[var(--accent-purple)] rounded">In vs At</span>
+                <span class="px-4 py-1.5 bg-[var(--accent-pink)]/10 border border-[var(--accent-pink)]/30 text-[10px] font-bold uppercase tracking-widest text-[var(--accent-pink)] rounded">He / She / It + S</span>
+            </div>
+            
+            <button onclick="startMission()" class="mt-10 btn-purple px-16 py-5 text-lg mb-10 shadow-[0_0_30px_rgba(139,92,246,0.4)]">
+                Sync Watch
+            </button>
+        </div>
+    </main>
+
+    <!-- ARENA DE CONTEÚDO DA LIÇÃO -->
+    <main id="mission-arena" class="hidden flex-grow flex-col overflow-hidden relative mt-16">
+        <div id="mission-content" class="flex-grow overflow-y-auto px-6 py-12 flex flex-col items-center w-full"></div>
+    </main>
+
+    <!-- CONSOLA DE NAVEGAÇÃO -->
+    <footer id="nav-console" class="hidden flex justify-between items-center w-full">
+        <div class="flex items-center gap-6 w-1/4">
+            <button onclick="goHome()" class="text-gray-500 hover:text-[var(--accent-pink)] transition-colors" title="Sair"><i class="fas fa-power-off text-xl"></i></button>
+            <div class="flex flex-col font-code">
+                <span id="console-title" class="text-[12px] font-black text-white uppercase tracking-widest truncate">A1</span>
+                <span id="console-type" class="text-[9px] font-bold text-[var(--accent-purple)] uppercase tracking-widest">Chronos</span>
+            </div>
+        </div>
+        <div class="flex flex-col items-center gap-4 w-1/2">
+            <div class="flex items-center gap-12">
+                <button onclick="prevStep()" class="text-gray-500 hover:text-white transition-colors" title="Anterior"><i class="fas fa-chevron-left text-2xl"></i></button>
+                <span id="console-counter" class="font-code text-[10px] font-bold text-gray-400 tracking-[0.5em]">NODE 01</span>
+                <button onclick="nextStep()" class="text-gray-500 hover:text-[var(--accent-purple)] hover:scale-110 transition-all" title="Próximo"><i class="fas fa-chevron-right text-2xl"></i></button>
+            </div>
+            <div class="w-64 h-1.5 bg-gray-800 rounded-full overflow-hidden border border-gray-700">
+                <div id="progress-bar" class="h-full bg-[var(--accent-purple)] transition-all duration-300 shadow-[0_0_10px_rgba(139,92,246,0.8)]" style="width: 0%;"></div>
+            </div>
+        </div>
+        <div class="flex items-center justify-end gap-6 w-1/4">
+            <button onclick="toggleWhiteboard()" class="text-gray-500 hover:text-[var(--accent-purple)] transition-colors" title="Data Logs"><i class="fas fa-terminal text-xl"></i></button>
+            <button onclick="toggleFullscreen()" class="text-gray-500 hover:text-white transition-colors" title="Fullscreen"><i class="fas fa-expand text-xl"></i></button>
+            <button onclick="toggleLessonNavigator()" class="text-gray-500 hover:text-[var(--accent-purple)] transition-colors" title="Menu da Aula"><i class="fas fa-list text-xl"></i></button>
+        </div>
+    </footer>
+
+    <!-- GAVETAS LATERAIS (DRAWERS) -->
+    <aside id="whiteboard" class="fixed right-0 top-0 h-screen w-[450px] drawer flex flex-col pt-24 z-[5100]">
+        <div class="p-8 border-b border-gray-800 flex justify-between items-center bg-[var(--bg-deep)]">
+            <h2 class="font-tech text-2xl font-black text-white tracking-tight"><i class="fas fa-terminal text-[var(--accent-purple)] mr-3"></i>Data Logs</h2>
+            <button onclick="toggleWhiteboard()" class="text-gray-500 hover:text-white" title="Fechar"><i class="fas fa-times text-xl"></i></button>
+        </div>
+        <div class="p-4 bg-gray-900/50 flex flex-wrap gap-2 border-b border-gray-800">
+            <button onclick="insertTag('[TIME]')" class="text-[10px] bg-gray-800 border border-gray-700 text-gray-300 px-3 py-1.5 rounded hover:bg-[var(--accent-purple)] hover:text-[var(--bg-deep)] transition-all font-bold uppercase tracking-widest font-code">Time</button>
+            <button onclick="insertTag('[GRAMMAR]')" class="text-[10px] bg-gray-800 border border-gray-700 text-gray-300 px-3 py-1.5 rounded hover:bg-[var(--accent-mint)] hover:text-[var(--bg-deep)] transition-all font-bold uppercase tracking-widest font-code">Grammar</button>
+        </div>
+        <textarea id="wb-text" class="flex-grow bg-[#050505] text-[var(--accent-purple)] p-8 resize-none focus:outline-none font-code text-sm leading-relaxed" placeholder="> Input system notes here..."></textarea>
+    </aside>
+
+    <aside id="lesson-navigator" class="fixed right-0 top-0 h-screen w-80 drawer flex flex-col pt-24 z-[5100]">
+        <div class="p-8 border-b border-gray-800 text-white font-bold uppercase tracking-widest flex justify-between items-center font-tech text-xl bg-[var(--bg-deep)]">Índice <button onclick="toggleLessonNavigator()" title="Fechar"><i class="fas fa-times text-gray-500 hover:text-white"></i></button></div>
+        <div id="nav-steps-list" class="flex-grow overflow-y-auto p-4 space-y-2 bg-[#050505]"></div>
+    </aside>
+
+    <aside id="teacher-hud" class="fixed right-0 top-0 h-screen w-[350px] drawer flex flex-col pt-24 z-[5100]">
+        <div class="p-8 border-b border-gray-800 flex justify-between items-center bg-[var(--bg-deep)]">
+            <h2 class="font-tech text-2xl font-black text-[var(--accent-purple)] tracking-tight uppercase"><i class="fas fa-microchip mr-2"></i> Diretor</h2>
+            <button onclick="toggleTeacherHUD()" title="Fechar"><i class="fas fa-times text-xl text-gray-500 hover:text-white"></i></button>
+        </div>
+        <div class="flex-grow overflow-y-auto p-8 space-y-8 bg-[#050505]">
+            <div class="bg-[var(--accent-purple)]/5 p-6 rounded-xl border border-[var(--accent-purple)]/20 shadow-[0_0_15px_rgba(139,92,246,0.1)_inset]">
+                <p class="text-[10px] font-bold text-[var(--accent-purple)] uppercase tracking-widest mb-3 font-code">Objetivo Pedagógico</p>
+                <p class="text-sm text-gray-400 leading-relaxed font-nunito">Nível A1. Ensinar a Rotina Diária, preposições de tempo (In vs At) e focar na regra do "S" da 3ª pessoa do singular (He/She/It).</p>
+            </div>
+            <div>
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4 font-code">Transmitir Feedback</p>
+                <div class="space-y-3">
+                    <button onclick="triggerPraise('VERIFIED', 'Good pronunciation.')" class="w-full py-4 bg-[var(--accent-mint)]/10 text-[var(--accent-mint)] border border-[var(--accent-mint)]/30 rounded-lg font-bold text-xs hover:bg-[var(--accent-mint)] hover:text-[var(--bg-deep)] transition-all font-code tracking-widest shadow-[0_0_10px_rgba(16,185,129,0.2)]">ENVIAR: MENTA (BOM)</button>
+                    <button onclick="triggerPraise('PERFECT', 'Flawless grammar.')" class="w-full py-4 bg-[var(--accent-purple)]/10 text-[var(--accent-purple)] border border-[var(--accent-purple)]/30 rounded-lg font-bold text-xs hover:bg-[var(--accent-purple)] hover:text-[var(--bg-deep)] transition-all font-code tracking-widest shadow-[0_0_10px_rgba(139,92,246,0.2)]">ENVIAR: ROXO (EXCELENTE)</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Overlay de Elogio -->
+    <div id="praise-overlay" class="fixed inset-0 z-[6000] flex items-center justify-center bg-black/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 p-4">
+        <div id="praise-card" class="cyber-card p-16 rounded-[2rem] text-center transform scale-50 transition-transform duration-500 border-2">
+            <h2 id="praise-main" class="font-tech text-6xl md:text-8xl font-black tracking-tighter uppercase mb-4 drop-shadow-lg"></h2>
+            <p id="praise-sub" class="text-xl font-bold tracking-widest uppercase font-code mt-6 opacity-80 text-white"></p>
+        </div>
+    </div>
+
+    <!-- SCRIPT DO MOTOR PRINCIPAL -->
+    <script>
+        // --- ESTADO DO SISTEMA ---
+        let state = { hp: 100, xp: 0, current: 0 };
+        // Função para escapar strings para o HTML
+        const esc = (s) => s ? s.replace(/'/g, "\\'").replace(/"/g, "&quot;") : "";
+        
+        const TYPES = { COVER: "Intro", WARMUP: "Scan", RECALL: "Review", VOCAB: "Widgets", GRAMMAR: "Logic", DRILL: "Sync", TUNER: "Override", BUILDER: "Compile", READER: "Schedule", SPEAKING: "Comms", WRAP: "End" };
+
+        // Cria o objeto para cada slide
+        function step(type, title, html) { return { type, title, html }; }
+
+        function updateHUD() {
+            const h = document.getElementById('hp-bar'); if(h) h.style.width = Math.max(0, state.hp) + '%';
+            // XP Max escalado para 26 páginas
+            const x = document.getElementById('xp-bar'); if(x) x.style.width = Math.min(100, (state.xp / 65) * 100) + '%';
+        }
+
+        function insertTag(tag) { 
+            const text = document.getElementById('wb-text'); 
+            if (text) { text.value += (text.value.length > 0 ? '\n' : '') + tag + ' '; text.focus(); } 
+        }
+
+        // --- TEMPLATES TEMÁTICOS (SMARTWATCH/CYBER) ---
+        
+        const bGuide = (title, points) => step(TYPES.COVER, title, `
+            <div class="max-w-4xl mx-auto space-y-10 animate-in fade-in py-10">
+                <div class="cyber-card border-l-4 border-[var(--accent-purple)] shadow-[0_0_30px_rgba(139,92,246,0.1)]">
+                    <p class="text-[var(--accent-purple)] font-bold uppercase tracking-[0.4em] text-[10px] font-code mb-6 flex items-center gap-3">
+                        <i class="fas fa-info-circle text-lg"></i> WOLF LABS | Mission Briefing
+                    </p>
+                    <h2 class="font-tech text-4xl md:text-5xl font-black text-white tracking-tighter leading-none mb-10 pb-8 border-b border-gray-800 uppercase">${title}</h2>
+                    <div class="space-y-6">
+                        ${points.map(p => `<p class="text-xl text-gray-300 font-medium leading-relaxed flex items-start gap-4"><i class="fas fa-check text-[var(--accent-mint)] text-[14px] mt-1.5 opacity-80"></i> ${p}</p>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bSlider = (title, prompt, optA, optB, starter) => step(TYPES.WARMUP, title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-12 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--accent-purple)] uppercase tracking-[0.5em] mb-2 font-code border border-[var(--accent-purple)]/30 px-5 py-2 rounded bg-[var(--accent-purple)]/5 shadow-[0_0_15px_rgba(139,92,246,0.1)]">Profile Setup</p>
+                <h2 class="font-tech text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">${prompt}</h2>
+                
+                <div class="w-full max-w-3xl cyber-card py-16 flex flex-col items-center mt-8 border-t-2 border-[var(--accent-purple)]">
+                    <div class="flex justify-between w-full px-8 mb-12 text-5xl">
+                        <span class="opacity-70 hover:opacity-100 hover:text-[var(--accent-purple)] transition-all hover:scale-110 drop-shadow-md" title="Night Owl"><i class="fas fa-moon"></i></span>
+                        <span class="opacity-70 hover:opacity-100 hover:text-[var(--accent-mint)] transition-all hover:scale-110 drop-shadow-md" title="Early Bird"><i class="fas fa-sun"></i></span>
+                    </div>
+                    <div class="w-full px-12 relative">
+                        <div class="absolute left-12 right-12 top-1/2 -translate-y-1/2 h-[1px] bg-gradient-to-r from-[var(--accent-purple)] via-gray-600 to-[var(--accent-mint)] opacity-50 pointer-events-none"></div>
+                        <input type="range" min="0" max="100" value="50" class="cute-slider">
+                    </div>
+                    <div class="flex justify-between w-full px-8 mt-12 text-xs font-bold text-gray-500 uppercase tracking-[0.2em] font-code">
+                        <span class="text-[var(--accent-purple)]">${optA}</span>
+                        <span class="text-[var(--accent-mint)]">${optB}</span>
+                    </div>
+                </div>
+
+                <div class="follow-up-box w-full max-w-3xl p-8 border-l-4 border-[var(--accent-mint)] mt-8 text-left bg-black/60">
+                    <p class="text-[10px] font-bold text-[var(--accent-mint)] uppercase tracking-widest mb-4 font-code">> Initialize Audio</p>
+                    <p class="text-xl font-bold text-white mb-2">Tell your teacher about your habits.</p>
+                    <p class="text-base font-bold text-gray-400 mt-4 font-code bg-gray-900/50 p-3 border border-gray-800 rounded">"${starter}"</p>
+                </div>
+            </div>
+        `);
+
+        // Adaptação dos Widgets do Smartwatch para Vocabulário
+        function bSmartWidgets(title, words) {
+            const nodesHtml = words.map((w, i) => {
+                return `
+                <div class="smart-widget w-64 h-64" onclick="this.classList.toggle('flipped')">
+                    <div class="smart-widget-inner">
+                        <div class="smart-widget-front">
+                            <div class="icon-box">
+                                <i class="${w.icon}"></i>
+                            </div>
+                            <span class="font-tech font-black text-white text-xl mt-2 uppercase tracking-widest drop-shadow-[0_0_10px_rgba(255,255,255,0.3)]">${w.word}</span>
+                            <span class="font-code text-[10px] text-[var(--accent-purple)] mt-auto tracking-widest uppercase border border-[var(--accent-purple)]/30 px-3 py-1 rounded bg-[var(--accent-purple)]/10"><i class="fas fa-hand-pointer mr-2"></i>Tap</span>
+                        </div>
+                        <div class="smart-widget-back">
+                            <p class="text-white text-[10px] font-bold uppercase tracking-widest mb-4 font-code">Action Data</p>
+                            <p class="text-[var(--accent-purple)] text-sm font-bold mb-3 leading-tight font-tech">"${w.q}"</p>
+                            <p class="text-gray-300 text-xs font-code p-2 bg-black/50 border border-gray-700 rounded w-full">"${w.starter}"</p>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+
+            return step(TYPES.VOCAB, title, `
+                <div class="max-w-6xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+                    <div class="text-center mb-16">
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-[0.4em] mb-4 font-code bg-white/5 inline-block px-5 py-2 rounded border border-white/10 shadow-sm"><i class="fas fa-stopwatch text-[var(--accent-purple)] mr-2"></i> App Menu</p>
+                        <h2 class="font-tech text-5xl font-black text-white tracking-tight text-glow-purple">${title}</h2>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-12">
+                        ${nodesHtml}
+                    </div>
+                </div>
+            `);
+        }
+
+        const bGrammar = (title, rule, examples, tagColor="var(--accent-purple)") => step(TYPES.GRAMMAR, title, `
+            <div class="max-w-5xl mx-auto space-y-10 animate-in fade-in py-10">
+                <div class="text-center space-y-4 mb-16">
+                    <p class="text-[10px] font-bold text-[var(--bg-deep)] uppercase tracking-[0.5em] mb-4 font-code inline-block px-5 py-2 rounded shadow-[0_0_15px_currentColor]" style="background-color: ${tagColor}; color: var(--bg-deep)">Logic Core</p>
+                    <h2 class="font-tech text-5xl md:text-6xl font-black text-white tracking-tighter" style="text-shadow: 0 0 20px ${tagColor}40">${title}</h2>
+                </div>
+                <div class="cyber-card mb-12 border-t-4" style="border-top-color: ${tagColor}; box-shadow: 0 10px 30px ${tagColor}20">
+                    <p class="text-2xl text-white font-medium leading-relaxed">${rule.replace(/\[(.*?)\]/g, `<span style="color: ${tagColor}" class="font-black drop-shadow-[0_0_8px_currentColor]">$1</span>`)}</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+                    ${examples.map(ex => `
+                        <div class="bg-black/50 border border-gray-800 p-10 rounded-[2rem] shadow-lg text-center hover:border-gray-600 transition-colors">
+                            <p class="text-[10px] font-bold uppercase text-gray-500 tracking-[0.3em] mb-6 font-code">> ${ex.context}</p>
+                            <p class="text-3xl font-black text-white leading-tight font-tech">"${ex.text.replace(/\[(.*?)\]/g, `<span style="color: ${tagColor}">$1</span>`)}"</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `);
+
+        // Novo Componente MCQ focado em Relógios Digitais (Clock Sync)
+        const bClockMCQ = (id, title, prompt, options, correctIdx) => step(TYPES.DRILL, title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-10 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--accent-purple)] uppercase tracking-[0.4em] mb-2 font-code bg-[var(--accent-purple)]/5 border border-[var(--accent-purple)]/20 px-4 py-1.5 rounded shadow-[0_0_10px_rgba(139,92,246,0.1)]">Time Synchronization</p>
+                <h2 class="font-tech text-4xl md:text-5xl font-black text-white tracking-tight leading-tight text-glow-purple">${prompt}</h2>
+                
+                <div class="w-full max-w-2xl grid grid-cols-1 md:grid-cols-3 gap-6 mt-12" id="clock-options-${id}">
+                    ${options.map((opt, i) => `
+                        <div class="mcq-row locked-check flex-col text-center justify-center py-8" onclick="handleClockTrial('${id}', this, ${i === correctIdx})">
+                            <span class="digital-clock text-4xl font-bold text-[var(--accent-mint)] text-glow-mint">${opt}</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div id="fb-clock-${id}" class="hidden mt-8 text-[var(--accent-mint)] font-code font-bold text-sm bg-[var(--accent-mint)]/10 px-6 py-3 rounded border border-[var(--accent-mint)]/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]">> TIME SYNCED.</div>
+            </div>
+        `);
+
+        const bTuner = (id, title, instruction, textAff, textAlt, feedback, tagColor="var(--accent-pink)") => step(TYPES.TUNER, title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-12 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--bg-deep)] uppercase tracking-[0.4em] mb-2 font-code px-4 py-1.5 rounded shadow-[0_0_15px_currentColor]" style="background-color: ${tagColor}">System Override</p>
+                <h2 class="font-tech text-5xl font-black text-white tracking-tight leading-tight" style="text-shadow: 0 0 20px ${tagColor}40">${title}</h2>
+                <p class="text-xl text-gray-400 font-bold max-w-2xl">${instruction}</p>
+                
+                <div class="w-full max-w-3xl cyber-card flex flex-col items-center py-16 border-t-2" style="border-top-color: ${tagColor}">
+                    <div class="flex items-center gap-8 mb-16">
+                        <span class="font-black text-white font-code tracking-widest text-lg w-32 text-right uppercase" id="mode-aff-${id}">User</span>
+                        <div class="relative inline-block w-24 h-10 align-middle select-none">
+                            <input type="checkbox" id="tuner-switch-${id}" class="tuner-checkbox absolute block w-6 h-6 rounded-full opacity-0 z-10 w-full h-full cursor-pointer" onchange="toggleTuner('${id}', this, '${esc(textAff)}', '${esc(textAlt)}', '${esc(feedback)}', '${tagColor}')">
+                            <label for="tuner-switch-${id}" class="tuner-label block overflow-hidden h-10 rounded-full bg-gray-800 border border-gray-600 cursor-pointer transition-colors duration-300">
+                                <span class="tuner-knob absolute block w-8 h-8 m-1 bg-white rounded-full transition-transform duration-300 ease-in-out shadow-md"></span>
+                            </label>
+                        </div>
+                        <span class="font-black text-gray-600 font-code tracking-widest text-lg w-32 text-left uppercase" id="mode-alt-${id}">Boss</span>
+                    </div>
+
+                    <div class="bg-black/60 w-full p-10 rounded-2xl flex items-center justify-center min-h-[140px] border border-gray-800 shadow-[inset_0_2px_20px_rgba(0,0,0,0.5)]">
+                        <p id="tuner-text-${id}" class="text-3xl font-black tracking-wide transition-opacity duration-300 font-tech text-white leading-relaxed">${textAff.replace(/\[(.*?)\]/g, `<span style="color: var(--accent-purple)" class="drop-shadow-[0_0_8px_currentColor]">$1</span>`)}</p>
+                    </div>
+                    
+                    <div id="tuner-fb-${id}" class="hidden mt-10 font-bold text-sm font-code text-[var(--accent-mint)] bg-[var(--accent-mint)]/10 px-4 py-2 border border-[var(--accent-mint)]/30 rounded">
+                        > ${feedback}
+                    </div>
+                </div>
+            </div>
+        `);
+
+        function bWordBuilder(id, title, instruction, expectedArr) {
+            const expectedStr = JSON.stringify(expectedArr).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            let wordBtns = shuffleArray([...expectedArr]).map(w => `<span class="wb-pill text-xl text-white" onclick="moveWbWord(this, '${esc(w)}', '${id}')">${w}</span>`).join('');
+            return step(TYPES.BUILDER, title, `
+                <div class="max-w-4xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in" data-expected="${expectedStr}" id="wb-data-${id}">
+                    <p class="text-[10px] font-bold text-[var(--accent-purple)] uppercase tracking-[0.4em] mb-4 font-code bg-[var(--accent-purple)]/10 px-4 py-1.5 rounded border border-[var(--accent-purple)]/30 shadow-[0_0_10px_rgba(139,92,246,0.2)]">Data Compiler</p>
+                    <h2 class="font-tech text-4xl md:text-5xl font-black text-white tracking-tight mb-8 text-center text-glow-purple">${title}</h2>
+                    <p class="text-gray-400 opacity-90 font-bold text-xl mb-12 text-center">${instruction}</p>
+                    
+                    <div class="w-full cyber-card text-center pb-12 border-t-2 border-[var(--accent-purple)] shadow-[0_10px_40px_rgba(139,92,246,0.1)]">
+                        <div class="wb-dropzone text-2xl text-white" id="wb-dropzone-${id}"></div>
+                        <div class="flex justify-center flex-wrap gap-4 mt-12" id="wb-bank-${id}">
+                            ${wordBtns}
+                        </div>
+                        <button onclick="resetWb('${id}')" class="mt-12 text-xs font-bold text-gray-500 hover:text-[var(--accent-pink)] uppercase tracking-widest transition font-code"><i class="fas fa-undo mr-2"></i>Reset Compiler</button>
+                    </div>
+                    <div id="wb-fb-${id}" class="hidden mt-8 p-4 bg-[var(--accent-mint)]/20 text-[var(--accent-mint)] font-bold font-code text-sm rounded border border-[var(--accent-mint)]/50 shadow-[0_0_15px_rgba(16,185,129,0.2)]">> COMPILE SUCCESSFUL</div>
+                </div>
+            `);
+        }
+
+        // Leitura de Calendário
+        const bCalendarReader = (id, title, instruction, textHeader, events, question, options, correctIdx) => {
+            const timelineHtml = events.map(e => `
+                <div class="timeline-event">
+                    <span class="digital-clock text-[var(--accent-purple)] font-bold text-xl block mb-1">${e.time}</span>
+                    <span class="text-white text-lg font-nunito">${e.desc}</span>
+                </div>
+            `).join('');
+
+            return step(TYPES.READER, title, `
+            <div class="max-w-5xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--bg-deep)] uppercase tracking-[0.4em] mb-4 font-code bg-[var(--accent-mint)] px-4 py-1.5 rounded shadow-[0_0_15px_var(--accent-mint)]"><i class="fas fa-calendar-alt mr-2"></i> Schedule Scan</p>
+                <h2 class="font-tech text-4xl md:text-5xl font-black text-white tracking-tight uppercase mb-4 text-glow-mint">${title}</h2>
+                <p class="text-gray-400 mb-10 text-center text-lg font-bold">${instruction}</p>
+                
+                <div class="w-full flex flex-col md:flex-row gap-8 mb-10">
+                    <!-- Calendar Data -->
+                    <div class="flex-1 bg-black/60 rounded-2xl border border-[var(--accent-mint)]/30 p-8 text-left shadow-[0_0_30px_rgba(16,185,129,0.1)] relative overflow-hidden backdrop-blur-md">
+                        <p class="text-[10px] font-bold text-[var(--accent-mint)] uppercase tracking-[0.3em] mb-6 font-code">> USER: ${textHeader}</p>
+                        <div class="pl-2 border-l-2 border-gray-800">
+                            ${timelineHtml}
+                        </div>
+                    </div>
+                    
+                    <!-- Question Area -->
+                    <div class="w-full md:w-1/2 flex flex-col justify-center">
+                        <div class="bg-gray-900/80 p-8 rounded-[2rem] border border-gray-800 shadow-xl">
+                            <p class="font-tech text-xl font-bold text-white mb-6 text-center">${question}</p>
+                            <div class="space-y-4" id="opts-cal-${id}">
+                                ${options.map((opt, i) => `
+                                    <button class="w-full text-left p-4 rounded-xl border border-gray-700 bg-black hover:border-[var(--accent-mint)] hover:bg-[var(--accent-mint)]/10 transition-colors font-bold text-gray-300 text-lg font-nunito" onclick="handleCalendarQuiz('${id}', this, ${i===correctIdx})">
+                                        ${opt}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="fb-cal-${id}" class="hidden mt-2 text-[var(--accent-mint)] font-code font-bold text-sm bg-[var(--accent-mint)]/10 px-6 py-3 rounded border border-[var(--accent-mint)]/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]">> CORRECT ANALYSIS.</div>
+            </div>
+        `)};
+
+        const bMCQ = (id, title, prompt, options, correctIdx, followup, starter) => step(TYPES.RECALL, title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-10 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--accent-purple)] uppercase tracking-[0.4em] mb-2 font-code bg-[var(--accent-purple)]/5 border border-[var(--accent-purple)]/20 px-4 py-1.5 rounded shadow-[0_0_10px_rgba(139,92,246,0.1)]">Data Recall</p>
+                <h2 class="font-tech text-4xl md:text-5xl font-black text-white tracking-tight leading-tight text-glow-purple">${prompt}</h2>
+                
+                <div class="w-full max-w-2xl space-y-4 mt-8" id="quiz-options-${id}">
+                    ${options.map((opt, i) => `
+                        <div class="mcq-row locked-check" onclick="handleQuizTrial('${id}', this, ${i === correctIdx}, '${esc(followup)}', '${esc(starter)}')">
+                            <div class="w-10 h-10 rounded border border-gray-700 bg-gray-800 flex items-center justify-center text-sm font-bold text-gray-400 mr-5 font-code">${String.fromCharCode(65 + i)}</div>
+                            <span class="text-xl font-bold text-white text-left font-nunito">${opt}</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div id="followup-box-${id}" class="follow-up-box hidden w-full max-w-2xl p-8 border-l-4 border-[var(--accent-mint)] mt-8 text-left bg-black/60">
+                    <p class="text-[10px] font-bold text-[var(--accent-mint)] uppercase tracking-widest mb-4 font-code">> Direct Link</p>
+                    <p class="text-xl font-bold text-white mb-4 font-nunito">${followup}</p>
+                    ${starter ? `<p class="text-sm font-bold text-gray-400 font-code border border-gray-800 bg-gray-900/50 p-3 rounded">"${starter}"</p>` : ''}
+                </div>
+            </div>
+        `);
+
+        const bBamboozle = (title, statement1, statement2) => step(TYPES.DRILL, title, `
+            <div class="max-w-5xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--bg-deep)] uppercase tracking-[0.4em] mb-6 font-code border border-[#eab308]/30 px-4 py-1.5 rounded bg-[#eab308] shadow-[0_0_15px_#eab308]">Fact or Fake?</p>
+                <h2 class="font-tech text-5xl font-black text-white tracking-tight mb-16 text-center" style="text-shadow: 0 0 15px rgba(234,179,8,0.5)">${title}</h2>
+                
+                <div id="bamb-q1" class="w-full max-w-4xl cyber-card text-center mb-8 border-t-2 border-[var(--accent-purple)]">
+                    <p class="text-3xl font-black text-white leading-relaxed font-nunito mb-12">${statement1.text.replace(/\[(.*?)\]/g, '<span class="text-[var(--accent-purple)] drop-shadow-[0_0_8px_currentColor]">$1</span>')}</p>
+                    <div class="flex gap-6 justify-center">
+                        <button class="btn-purple px-10 py-4 text-sm" onclick="checkBamb(1, ${statement1.isTrue})">TRUE (YES)</button>
+                        <button class="btn-purple px-10 py-4 text-sm" style="background: transparent; border: 1px solid var(--text-muted); color: var(--text-main); box-shadow: none;" onmouseover="this.style.borderColor='var(--accent-purple)'; this.style.color='var(--accent-purple)'" onmouseout="this.style.borderColor='var(--text-muted)'; this.style.color='var(--text-main)'" onclick="checkBamb(1, ${!statement1.isTrue})">FALSE (NO)</button>
+                    </div>
+                </div>
+                
+                <div id="bamb-q2" class="hidden w-full max-w-4xl cyber-card text-center mb-8 border-t-2 border-[var(--accent-mint)]">
+                    <p class="text-3xl font-black text-white leading-relaxed font-nunito mb-12">${statement2.text.replace(/\[(.*?)\]/g, '<span class="text-[var(--accent-mint)] drop-shadow-[0_0_8px_currentColor]">$1</span>')}</p>
+                    <div class="flex gap-6 justify-center">
+                        <button class="btn-mint px-10 py-4 text-sm" onclick="checkBamb(2, ${statement2.isTrue})">TRUE (YES)</button>
+                        <button class="btn-mint px-10 py-4 text-sm" style="background: transparent; border: 1px solid var(--text-muted); color: var(--text-main); box-shadow: none;" onmouseover="this.style.borderColor='var(--accent-mint)'; this.style.color='var(--accent-mint)'" onmouseout="this.style.borderColor='var(--text-muted)'; this.style.color='var(--text-main)'" onclick="checkBamb(2, ${!statement2.isTrue})">FALSE (NO)</button>
+                    </div>
+                </div>
+                
+                <div id="bamb-fb" class="hidden mt-8 p-4 bg-[var(--accent-mint)]/10 text-[var(--accent-mint)] font-bold text-sm font-code text-center rounded border border-[var(--accent-mint)]/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]">> DATA VERIFIED.</div>
+            </div>
+        `);
+
+        function bFixer(title, codeLines, expectedFixes) {
+            let expectedFixesCopy = [...expectedFixes]; 
+            let htmlLines = codeLines.map((line, i) => {
+                return line.replace(/\[(.*?)\]/g, (match, word) => {
+                    const fixData = expectedFixesCopy.shift();
+                    return `<span class="bug-word" onclick="triggerFixer(this, '${esc(fixData)}')">${word}</span>`;
+                });
+            }).join('<br><br>');
+
+            return step(TYPES.DRILL, title, `
+                <div class="max-w-4xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in">
+                    <p class="text-[10px] font-bold text-white uppercase tracking-[0.4em] mb-4 font-code bg-[var(--accent-pink)]/20 px-4 py-1.5 rounded animate-pulse border border-[var(--accent-pink)]/50 shadow-[0_0_15px_rgba(217,70,239,0.4)]">HR System Error Detected</p>
+                    <h2 class="font-tech text-4xl md:text-5xl font-black text-white tracking-tight mb-8 text-center" style="text-shadow: 0 0 15px rgba(217,70,239,0.4)">${title}</h2>
+                    <p class="text-gray-400 opacity-90 text-lg mb-12 text-center font-bold">The employee log is corrupted. Click the <span class="text-[var(--accent-pink)] bg-[var(--accent-pink)]/10 px-2 rounded border border-[var(--accent-pink)]/20">pink words</span> to input the correct grammar patch.</p>
+                    
+                    <div class="w-full cyber-card relative overflow-hidden text-2xl leading-relaxed text-white font-nunito border-t-4 border-[var(--accent-pink)] shadow-[0_10px_30px_rgba(217,70,239,0.15)]">
+                        <div class="font-bold p-6 bg-black/40 rounded-xl font-code text-lg border border-gray-800">
+                            ${htmlLines}
+                        </div>
+                        
+                        <div id="fix-panel" class="absolute bottom-0 left-0 w-full bg-gray-900 border-t border-[var(--accent-mint)] p-8 transform translate-y-full transition-transform duration-300 flex items-center gap-6 z-20 shadow-[0_-10px_30px_rgba(0,0,0,0.8)]">
+                            <span class="text-[var(--accent-mint)] font-bold text-sm font-code">> INPUT PATCH:</span>
+                            <input type="text" id="fix-input" class="bg-black text-white border border-gray-700 rounded px-6 py-3 flex-1 text-xl focus:outline-none focus:border-[var(--accent-mint)] font-code shadow-inner" autocomplete="off" placeholder="_">
+                            <button onclick="submitFixer()" class="btn-mint px-8 py-3 text-sm">Deploy</button>
+                        </div>
+                    </div>
+                    <div id="fixer-hub" class="hidden mt-10 text-[var(--accent-mint)] font-code font-bold text-sm bg-[var(--accent-mint)]/10 px-6 py-3 rounded border border-[var(--accent-mint)]/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]">> PATCH DEPLOYED SUCCESSFULLY.</div>
+                </div>
+            `);
+        }
+
+        const bRoleplay = (title, prompt, hint) => step(TYPES.SPEAKING, title, `
+            <div class="max-w-4xl mx-auto w-full flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in py-10 relative">
+                <div class="w-24 h-24 bg-[var(--accent-purple)]/10 border border-[var(--accent-purple)]/30 rounded-full flex items-center justify-center mb-8 shadow-[0_0_30px_rgba(139,92,246,0.2)]"><i class="fas fa-user-tie text-4xl text-[var(--accent-purple)]"></i></div>
+                <p class="text-[10px] font-bold text-[var(--accent-purple)] uppercase tracking-[0.4em] mb-4 font-code">Live Communication</p>
+                <h2 class="font-tech text-5xl md:text-6xl font-black tracking-tight text-white leading-tight mb-12 text-glow-purple">${prompt}</h2>
+                
+                <div class="w-full cyber-card text-left border-l-4 border-[var(--accent-purple)]">
+                    <div class="flex justify-between items-center cursor-pointer" onclick="toggleStarter(this)">
+                        <div class="flex items-center gap-4">
+                            <i class="fas fa-terminal text-[var(--accent-purple)] text-xl"></i>
+                            <span class="font-code text-white font-bold tracking-widest uppercase text-sm">Toggle HR Assist</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-gray-500"></i>
+                    </div>
+                    <div class="starter-content text-left">
+                        <div class="bg-black/50 p-6 rounded-lg border border-gray-800 mt-6">
+                            <p class="text-lg font-bold text-gray-300 leading-relaxed font-code">> "${hint}"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bWrap = () => step(TYPES.WRAP, "Mission Complete", `
+            <div class="text-center max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[60vh] animate-in fade-in">
+                <div class="w-40 h-40 rounded-full bg-[var(--accent-mint)]/10 mx-auto flex items-center justify-center text-6xl text-[var(--accent-mint)] mb-10 shadow-[0_0_50px_rgba(16,185,129,0.3)] border border-[var(--accent-mint)]/30">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h1 class="font-tech text-6xl md:text-7xl font-black text-white tracking-tighter mb-6 uppercase" style="text-shadow: 0 0 20px rgba(16,185,129,0.5)">Time Hacked!</h1>
+                <p class="text-xl text-gray-400 mb-16 font-code">You have successfully mastered routines and the 3rd person S.</p>
+                <button onclick="goHome()" class="btn-mint px-14 py-4 text-sm text-[var(--bg-deep)]">Disconnect</button>
+            </div>
+        `);
+
+        // --- LESSON DATA (26 STEPS - The Time Hacker) ---
+        const lessonData = [
+            // Intro
+            bGuide("The Time Hacker", [
+                "Level: A1.", 
+                "Focus: Daily Routine Vocabulary.",
+                "Focus: Telling the Time (In vs At).",
+                "Goal: Defeat the 'S Monster' (Present Simple 3rd Person)."
+            ]),
+            
+            bSlider("Chronos Setup", "What is your sleep cycle?", "🦉 Night Owl", "🐓 Early Bird", "I prefer to sleep late / wake up early..."),
+
+            bMCQ("rev1", "Data Recall", "Before we begin, remember the city: '___ a good coffee shop here.'", [
+                "There are", 
+                "Have", 
+                "There is"
+            ], 2, "Do you go to a coffee shop in the morning?", "Yes, I usually go to..."),
+
+            // Vocab (Smart Widgets)
+            bSmartWidgets("Routine Apps (1)", [
+                {icon: "fas fa-sun", word: "Wake up", q: "What time do you wake up?", starter: "I wake up at..."},
+                {icon: "fas fa-coffee", word: "Have breakfast", q: "Do you have breakfast every day?", starter: "Yes, I usually eat... / No, I don't."}
+            ]),
+
+            bSmartWidgets("Routine Apps (2)", [
+                {icon: "fas fa-briefcase", word: "Go to work", q: "How do you go to work/school?", starter: "I go by... (car/bus/subway)."},
+                {icon: "fas fa-hamburger", word: "Have lunch", q: "Where do you have lunch?", starter: "I have lunch at... (home/office)."}
+            ]),
+
+            bSmartWidgets("Routine Apps (3)", [
+                {icon: "fas fa-home", word: "Go home", q: "What do you do when you go home?", starter: "When I go home, I..."},
+                {icon: "fas fa-moon", word: "Sleep", q: "How many hours do you sleep?", starter: "I sleep about... hours."}
+            ]),
+
+            // Grammar Core 1 (Time)
+            bGrammar("Time Protocols", "To connect actions and times, use these codes:", [
+                {context: "Parts of the day", text: "I wake up [in] the morning."},
+                {context: "Exact times", text: "I wake up [at] 8 o'clock."}
+            ], "var(--accent-purple)"),
+
+            bClockMCQ("clk1", "Sync 1: Morning", "I wake up at half past seven.", [
+                "07:30", "08:30", "07:15"
+            ], 0),
+
+            bClockMCQ("clk2", "Sync 2: Midday", "I have lunch at twelve o'clock.", [
+                "12:30", "12:00", "02:00"
+            ], 1),
+
+            bClockMCQ("clk3", "Sync 3: Night", "I go to sleep at a quarter to eleven.", [
+                "11:15", "10:15", "22:45"
+            ], 2),
+
+            // Grammar Core 2 (3rd Person S)
+            bGrammar("The 'S' Protocol", "When talking about someone else (He, She, It), the verb needs extra power! We add an [S].", [
+                {context: "User (I/You/We/They)", text: "I [wake] up early."},
+                {context: "Target (He/She/It)", text: "She [wakes] up early."}
+            ], "var(--accent-pink)"),
+
+            bGrammar("Irregular Anomalies", "Watch out for these high-frequency verbs that change form in the 3rd person!", [
+                {context: "Go -> Goes", text: "He [goes] to work."},
+                {context: "Have -> Has", text: "She [has] breakfast."}
+            ], "var(--accent-pink)"),
+
+            // Tuner (Singular 1st <-> 3rd Person)
+            bTuner("tun1", "Identity Override", "Change the pronoun to your boss.", "I [wake] up at 6.", "My boss [wakes] up at 6.", "Notice: Wake -> Wakes", "var(--accent-pink)"),
+            
+            bTuner("tun2", "Identity Override II", "Change the pronoun to your sister.", "I [have] lunch at 1.", "She [has] lunch at 1.", "Notice: Have -> Has", "var(--accent-pink)"),
+
+            bTuner("tun3", "Identity Override III", "Change the pronoun to him.", "I [go] home late.", "He [goes] home late.", "Notice: Go -> Goes", "var(--accent-pink)"),
+
+            // Word Builders
+            bWordBuilder("wb1", "Compile Data 01", "Build a sentence about a woman's routine.", ["She", "goes", "to", "work", "at", "9", "."]),
+            
+            bWordBuilder("wb2", "Compile Data 02", "Build a sentence about a man's routine.", ["He", "has", "lunch", "at", "noon", "."]),
+
+            // Bamboozle
+            bBamboozle("Data Validation", 
+                {text: "We say 'in the night'.", isTrue: false}, 
+                {text: "The past of 'go' is 'goes'.", isTrue: false}
+            ),
+
+            bBamboozle("Data Validation II", 
+                {text: "For 'He', we use 'has' instead of 'have'.", isTrue: true}, 
+                {text: "We use 'at' for exact times (at 8:00).", isTrue: true}
+            ),
+
+            // Reading (Calendar)
+            bCalendarReader("cal1", "CEO Schedule", "Read the intercepted calendar of the company's CEO.", "E. Musk", [
+                {time: "06:00", desc: "Wake up and read emails."},
+                {time: "07:30", desc: "Have breakfast with family."},
+                {time: "09:00", desc: "Go to work (Meetings)."},
+                {time: "13:00", desc: "Have lunch at the desk."}
+            ], "What time does he have breakfast?", [
+                "At six o'clock.", 
+                "At half past seven.", 
+                "At nine o'clock."
+            ], 1),
+
+            bCalendarReader("cal2", "CEO Schedule II", "Read the intercepted calendar of the company's CEO.", "E. Musk", [
+                {time: "14:00", desc: "Visit the factory."},
+                {time: "19:00", desc: "Go home."},
+                {time: "20:00", desc: "Have dinner."},
+                {time: "23:45", desc: "Go to sleep."}
+            ], "Does he go home in the afternoon?", [
+                "Yes, he goes home at 2 PM.", 
+                "No, he goes home in the evening.", 
+                "He doesn't go home."
+            ], 1),
+
+            // The Fixer
+            bFixer("HR System Errors", [
+                "Employee Profile: Mary.", 
+                "She [go] to the office at 8.", 
+                "She [have] lunch at 12.", 
+                "She works very hard."
+            ], ["goes", "has"]),
+
+            bFixer("HR System Errors II", [
+                "Employee Profile: John.", 
+                "He [wake] up [in] 7 o'clock.", 
+                "He leaves work early.",
+                "He [sleep] 8 hours."
+            ], ["wakes", "at", "sleeps"]),
+
+            // Roleplay
+            bRoleplay("The Interview", "You are at a job interview for WOLF LABS. The director asks you questions.", "> Director: What is your daily routine? What time do you wake up? And tell me about your best friend. What time does HE/SHE wake up?"),
+            
+            bWrap()
+        ];
+
+        // --- RUNTIME LOGIC ---
+        function toggleElementClass(id, action, className) {
+            const el = document.getElementById(id);
+            if (el) {
+                if (action === 'add') el.classList.add(className);
+                else if (action === 'remove') el.classList.remove(className);
+                else if (action === 'toggle') el.classList.toggle(className);
+            }
+        }
+
+        function startMission() {
+            toggleElementClass('dashboard', 'add', 'hidden'); toggleElementClass('dashboard', 'remove', 'flex');
+            toggleElementClass('hud-top', 'remove', 'hidden'); toggleElementClass('hud-top', 'add', 'flex');
+            toggleElementClass('mission-arena', 'remove', 'hidden'); toggleElementClass('mission-arena', 'add', 'flex');
+            toggleElementClass('nav-console', 'remove', 'hidden'); toggleElementClass('nav-console', 'add', 'flex');
+            buildLessonNavigator(); renderStep();
+        }
+
+        function goHome() {
+            toggleElementClass('dashboard', 'remove', 'hidden'); toggleElementClass('dashboard', 'add', 'flex');
+            toggleElementClass('hud-top', 'add', 'hidden'); toggleElementClass('hud-top', 'remove', 'flex');
+            toggleElementClass('mission-arena', 'add', 'hidden'); toggleElementClass('mission-arena', 'remove', 'flex');
+            toggleElementClass('nav-console', 'add', 'hidden'); toggleElementClass('nav-console', 'remove', 'flex');
+            state.current = 0; updateHUD();
+            document.getElementById('lesson-navigator')?.classList.remove('active');
+            document.getElementById('teacher-hud')?.classList.remove('active');
+            document.getElementById('whiteboard')?.classList.remove('active');
+        }
+
+        function renderStep() {
+            if (!lessonData || !lessonData[state.current]) return;
+            const step = lessonData[state.current];
+            const pTitle = document.getElementById('console-title'); if(pTitle) pTitle.innerText = "A1";
+            const pType = document.getElementById('console-type'); if(pType) pType.innerText = step.type;
+            const sCount = document.getElementById('console-counter'); if(sCount) sCount.innerText = `NODE ${String(state.current + 1).padStart(2, '0')}/${lessonData.length}`;
+            const content = document.getElementById('mission-content'); if(content) content.innerHTML = `<div class="w-full max-w-7xl mx-auto">${step.html}</div>`;
+            updateHUD();
+            
+            const navList = document.getElementById('nav-steps-list');
+            if (navList) {
+                Array.from(navList.children).forEach((btn, i) => {
+                    if(i === state.current) { btn.classList.add('bg-[var(--accent-purple)]/10', 'text-[var(--accent-purple)]', 'border-l-2', 'border-[var(--accent-purple)]'); btn.classList.remove('text-gray-500'); } 
+                    else { btn.classList.remove('bg-[var(--accent-purple)]/10', 'text-[var(--accent-purple)]', 'border-l-2', 'border-[var(--accent-purple)]'); btn.classList.add('text-gray-500'); }
+                });
+            }
+            if (step.type === TYPES.BUILDER) setTimeout(setupWb, 100);
+        }
+
+        function nextStep() { if (state.current < lessonData.length - 1) { state.current++; renderStep(); } else { goHome(); } }
+        function prevStep() { if (state.current > 0) { state.current--; renderStep(); } }
+        
+        // DRAWERS
+        function toggleLessonNavigator() { document.getElementById('lesson-navigator').classList.toggle('active'); document.getElementById('teacher-hud')?.classList.remove('active'); document.getElementById('whiteboard')?.classList.remove('active');}
+        function toggleTeacherHUD() { document.getElementById('teacher-hud').classList.toggle('active'); document.getElementById('lesson-navigator')?.classList.remove('active'); document.getElementById('whiteboard')?.classList.remove('active');}
+        function toggleWhiteboard() { document.getElementById('whiteboard').classList.toggle('active'); document.getElementById('lesson-navigator')?.classList.remove('active'); document.getElementById('teacher-hud')?.classList.remove('active');}
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(err => console.log(err)); } 
+            else { if (document.exitFullscreen) document.exitFullscreen(); }
+        }
+
+        function toggleStarter(btn) {
+            const content = btn.nextElementSibling;
+            if (content.classList.contains('open')) { content.classList.remove('open'); } else { content.classList.add('open'); }
+        }
+
+        // --- MINIGAMES ---
+
+        function handleQuizTrial(id, row, isCorrect, followup, starter) {
+            if(row.classList.contains('locked-check')) {
+                const parent = row.parentElement; 
+                Array.from(parent.children).forEach(child => { child.onclick = null; child.classList.add('opacity-40', 'cursor-default'); child.classList.remove('locked-check');});
+                row.classList.remove('opacity-40'); 
+                
+                if(isCorrect) {
+                    row.classList.add('correct'); state.xp += 3; updateHUD(); shootConfetti();
+                    const fBox = document.getElementById(`followup-box-${id}`); if(fBox) fBox.classList.remove('hidden');
+                } else { row.classList.add('wrong'); state.hp -= 10; updateHUD(); }
+            }
+        }
+
+        function handleClockTrial(id, row, isCorrect) {
+            if(row.classList.contains('locked-check')) {
+                const parent = row.parentElement; 
+                Array.from(parent.children).forEach(child => { child.onclick = null; child.classList.add('opacity-40', 'cursor-default'); child.classList.remove('locked-check');});
+                row.classList.remove('opacity-40'); 
+                
+                if(isCorrect) {
+                    row.classList.add('correct'); state.xp += 3; updateHUD(); shootConfetti();
+                    const fBox = document.getElementById(`fb-clock-${id}`); if(fBox) fBox.classList.remove('hidden');
+                } else { row.classList.add('wrong'); state.hp -= 10; updateHUD(); }
+            }
+        }
+
+        function handleCalendarQuiz(id, btn, isCorrect) {
+            if (btn.parentElement.classList.contains('locked')) return;
+            const parent = btn.parentElement;
+            parent.classList.add('locked');
+            Array.from(parent.children).forEach(c => {
+                c.onclick = null;
+                c.classList.add('opacity-50');
+            });
+            btn.classList.remove('opacity-50');
+            if (isCorrect) {
+                btn.classList.add('bg-[var(--accent-mint)]/20', 'text-[var(--accent-mint)]', 'border-[var(--accent-mint)]');
+                state.xp += 3; updateHUD(); shootConfetti();
+                document.getElementById(`fb-cal-${id}`).classList.remove('hidden');
+            } else {
+                btn.classList.add('shake', 'border-[var(--accent-pink)]', 'text-[var(--accent-pink)]');
+                state.hp -= 10; updateHUD();
+            }
+        }
+
+        function toggleTuner(id, checkbox, textAff, textAlt, feedback, tagColor) {
+            const textEl = document.getElementById(`tuner-text-${id}`);
+            const aff = document.getElementById(`mode-aff-${id}`);
+            const alt = document.getElementById(`mode-alt-${id}`);
+            textEl.style.opacity = 0;
+            setTimeout(() => {
+                if(checkbox.checked) {
+                    aff.classList.replace('text-white', 'text-gray-600'); alt.classList.replace('text-gray-600', 'text-white');
+                    textEl.innerHTML = textAlt.replace(/\[(.*?)\]/g, `<span style="color: ${tagColor}" class="drop-shadow-[0_0_8px_currentColor]">$1</span>`); 
+                    document.getElementById(`tuner-fb-${id}`).classList.remove('hidden');
+                } else {
+                    aff.classList.replace('text-gray-600', 'text-white'); alt.classList.replace('text-white', 'text-gray-600');
+                    textEl.innerHTML = textAff.replace(/\[(.*?)\]/g, `<span style="color: var(--accent-purple)" class="drop-shadow-[0_0_8px_currentColor]">$1</span>`); 
+                    document.getElementById(`tuner-fb-${id}`).classList.add('hidden');
+                }
+                textEl.style.opacity = 1;
+            }, 200);
+        }
+
+        let activeBug = null; let expectedFix = "";
+        function triggerFixer(el, answer) {
+            if(el.classList.contains('bug-fixed')) return;
+            activeBug = el; expectedFix = answer;
+            const panel = document.getElementById('fix-panel'); panel.classList.remove('translate-y-full');
+            document.getElementById('fix-input').value = ''; document.getElementById('fix-input').focus();
+        }
+        function submitFixer() {
+            const input = document.getElementById('fix-input').value.trim().toLowerCase();
+            const panel = document.getElementById('fix-panel');
+            if(input === expectedFix.toLowerCase()) {
+                activeBug.innerText = expectedFix; activeBug.classList.remove('bug-word'); activeBug.classList.add('bug-fixed');
+                panel.classList.add('translate-y-full');
+                const container = activeBug.closest('.cyber-card');
+                const remaining = container.querySelectorAll('.bug-word').length;
+                if(remaining === 0) { shootConfetti(); state.xp += 5; updateHUD(); document.getElementById('fixer-hub').classList.remove('hidden');}
+            } else {
+                const inputEl = document.getElementById('fix-input'); inputEl.classList.add('shake', 'border-[var(--accent-pink)]');
+                state.hp -= 10; updateHUD();
+                setTimeout(() => inputEl.classList.remove('shake', 'border-[var(--accent-pink)]'), 400);
+            }
+        }
+        document.getElementById('fix-input')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') submitFixer(); });
+
+        let wbState = {};
+        function setupWb() {
+            document.querySelectorAll('[id^="wb-data-"]').forEach(el => {
+                const id = el.id.replace('wb-data-', '');
+                const expectedData = el.getAttribute('data-expected');
+                wbState[id] = { current: [], expected: JSON.parse(expectedData) };
+            });
+        }
+        function moveWbWord(pill, word, id) {
+            if(pill.classList.contains('used')) return;
+            if(!wbState[id]) return;
+            wbState[id].current.push(word); pill.classList.add('used');
+            const dz = document.getElementById(`wb-dropzone-${id}`);
+            const newPill = document.createElement('span'); newPill.className = 'pill-in-zone'; newPill.innerText = word; dz.appendChild(newPill);
+            if(wbState[id].current.length === wbState[id].expected.length) {
+                let win = wbState[id].current.every((val, index) => val === wbState[id].expected[index]);
+                if(win) { document.getElementById(`wb-fb-${id}`).classList.remove('hidden'); updateHUD(); shootConfetti(); }
+                else { dz.classList.add('shake', 'border-[var(--accent-pink)]'); setTimeout(() => dz.classList.remove('shake', 'border-[var(--accent-pink)]'), 400); }
+            }
+        }
+        function resetWb(id) {
+            if(!wbState[id]) return;
+            wbState[id].current = []; document.getElementById(`wb-dropzone-${id}`).innerHTML = ''; document.getElementById(`wb-fb-${id}`).classList.add('hidden');
+            document.getElementById(`wb-bank-${id}`).querySelectorAll('.wb-pill').forEach(p => p.classList.remove('used'));
+        }
+
+        function checkBamb(q, isCorrect) {
+            const container = document.getElementById(`bamb-q${q}`);
+            if(isCorrect) {
+                container.classList.add('hidden');
+                if(q === 1) document.getElementById('bamb-q2').classList.remove('hidden');
+                else { document.getElementById('bamb-fb').classList.remove('hidden'); shootConfetti(); }
+            } else {
+                container.classList.add('shake', 'border-2', 'border-[var(--accent-pink)]');
+                setTimeout(() => container.classList.remove('shake', 'border-2', 'border-[var(--accent-pink)]'), 400);
+            }
+        }
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId); curId -= 1;
+                let tmp = array[curId]; array[curId] = array[randId]; array[randId] = tmp;
+            }
+            return array;
+        }
+
+        function buildLessonNavigator() {
+            const list = document.getElementById('nav-steps-list'); if (!list) return;
+            list.innerHTML = '';
+            lessonData.forEach((step, i) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-3 rounded flex items-center gap-3 transition-all font-code text-xs ${i === state.current ? 'bg-[var(--accent-purple)]/10 text-[var(--accent-purple)] font-bold border-l-2 border-[var(--accent-purple)]' : 'text-gray-500 hover:bg-gray-900'}`;
+                btn.innerHTML = `<span class="w-4 opacity-50">${i+1}</span><div class="flex flex-col truncate"><span class="truncate">${step.title}</span></div>`;
+                btn.onclick = () => { state.current = i; renderStep(); toggleLessonNavigator(); };
+                list.appendChild(btn);
+            });
+        }
+
+        function triggerPraise(main, sub) {
+            document.getElementById('teacher-hud')?.classList.remove('active'); 
+            const overlay = document.getElementById('praise-overlay'); const card = document.getElementById('praise-card');
+            
+            if(main === 'VERIFIED') {
+                card.className = "cyber-card p-16 rounded-[2rem] text-center transform scale-50 transition-transform duration-500 border-b-4 border-[var(--accent-mint)] shadow-[0_20px_50px_rgba(16,185,129,0.3)]";
+                document.getElementById('praise-main').className = "font-tech text-6xl md:text-8xl font-black tracking-tighter uppercase mb-4 text-[var(--accent-mint)] text-glow-mint";
+            } else {
+                card.className = "cyber-card p-16 rounded-[2rem] text-center transform scale-50 transition-transform duration-500 border-b-4 border-[var(--accent-purple)] shadow-[0_20px_50px_rgba(139,92,246,0.3)]";
+                document.getElementById('praise-main').className = "font-tech text-6xl md:text-8xl font-black tracking-tighter uppercase mb-4 text-[var(--accent-purple)] text-glow-purple";
+            }
+            
+            document.getElementById('praise-main').innerText = main; document.getElementById('praise-sub').innerText = sub;
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => card.classList.replace('scale-50', 'scale-100'), 50); shootConfetti();
+            setTimeout(() => { card.classList.replace('scale-100', 'scale-50'); overlay.classList.add('opacity-0', 'pointer-events-none'); }, 2500);
+        }
+
+        function shootConfetti() {
+            const cCanvas = document.getElementById('confetti-canvas'); const cCtx = cCanvas.getContext('2d');
+            cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight;
+            const pieces = []; const colors = ['#8b5cf6', '#10b981', '#d946ef', '#f8fafc'];
+            for(let i=0; i<60; i++) pieces.push({ x: cCanvas.width/2, y: cCanvas.height/2+100, vx: (Math.random()-0.5)*20, vy: (Math.random()-1)*20-5, size: Math.random()*8+4, color: colors[Math.floor(Math.random()*colors.length)], rot: Math.random()*360, rotSpeed: (Math.random()-0.5)*10 });
+            let animationId;
+            function animateC() {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height); let active = false;
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.rot += p.rotSpeed; if(p.y < cCanvas.height) active = true;
+                    cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.rot*Math.PI/180); cCtx.fillStyle = p.color; 
+                    // Tech square confetti
+                    cCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size); cCtx.restore();
+                });
+                if(active) animationId = requestAnimationFrame(animateC); else cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            }
+            animateC();
+        }
+        
+        window.onload = () => { updateHUD(); buildLessonNavigator(); goHome(); };
+    </script>
+</body>
+</html>
